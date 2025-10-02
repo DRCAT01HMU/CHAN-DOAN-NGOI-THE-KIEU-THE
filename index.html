@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm - Chẩn Đoán Ngôi Thế, Kiểu Thế</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .quiz-container {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out;
+        }
+        .quiz-option:hover {
+            background-color: #e0e8f0;
+        }
+        .quiz-option input:checked + label {
+            background-color: #c8d8e8;
+            border-color: #3b82f6;
+        }
+        .correct-answer {
+            background-color: #d1fae5 !important; /* Green-100 */
+            border-left: 4px solid #10b981; /* Green-500 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2 !important; /* Red-100 */
+            border-left: 4px solid #ef4444; /* Red-500 */
+        }
+        .watermark {
+            position: fixed;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%) rotate(-30deg);
+            font-size: 6rem;
+            color: rgba(0, 99, 178, 0.08);
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 1000;
+            text-transform: uppercase;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        .btn-secondary {
+             background: linear-gradient(90deg, #6b7280, #9ca3af);
+             transition: all 0.3s ease;
+             box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+        }
+        .btn-secondary:hover {
+             transform: translateY(-2px);
+             box-shadow: 0 6px 20px rgba(107, 114, 128, 0.4);
+        }
+        .explanation-box {
+            border-left: 3px solid #60a5fa; /* blue-400 */
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+    <!-- Watermark -->
+    <div class="watermark select-none">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-600 flex items-center justify-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd" />
+                </svg>
+                <span>ÔN TẬP CÙNG TEAMDRCAT</span>
+            </h1>
+            <p class="text-slate-500 mt-2">CHẨN ĐOÁN NGÔI THẾ, KIỂU THẾ</p>
+        </header>
+
+        <!-- Quiz Container -->
+        <main id="quiz-container" class="bg-white rounded-xl p-6 md:p-8 quiz-container">
+            <div id="quiz-questions"></div>
+            
+            <!-- Result Display -->
+            <div id="result-container" class="text-center my-6 hidden">
+                <h2 id="score-text" class="text-2xl font-bold text-gray-800"></h2>
+                <p id="score-message" class="text-slate-600 mt-2"></p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-center mt-8 space-x-4">
+                <button id="submit-btn" class="btn-primary text-white font-bold py-3 px-8 rounded-full text-lg">
+                    Nộp bài
+                </button>
+                <button id="retry-btn" class="btn-secondary text-white font-bold py-3 px-8 rounded-full text-lg hidden">
+                    Làm lại
+                </button>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="text-center mt-8">
+            <p class="font-bold text-slate-600">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const quizDataText = `
+Khi khám chuyển dạ một ngôi chỏm, xác định thóp sau ở vị trí 7 giờ thì kiểu thế của trường hợp này là:
+Chẩm chậu trái trước
+Chẩm chậu phải trước
+Chẩm chậu trái sau
+@Chẩm chậu phải sau
+Chẩm chậu phải ngang
+// Mốc của ngôi chỏm là xương chẩm (thóp sau). Khung chậu mẹ được ví như mặt đồng hồ. Vị trí 7 giờ tương ứng với phía sau bên phải của khung chậu. Do đó, kiểu thế là chẩm chậu phải sau.
+
+Trong bốn thủ thuật Léopold, thủ thuật thứ nhất nhằm mục đích:
+Xác định cực thai nằm ở vùng đoạn dưới tử cung
+@Xác định cực thai nằm ở vùng đáy tử cung
+Xác định thế của ngôi thai
+Xác định lưng và các phần chi của thai
+Xem ngôi thai đã lọt chưa
+// Thủ thuật Léopold 1 (nắn cực đáy tử cung) giúp xác định cực nào của thai nhi (đầu hay mông) nằm ở đáy tử cung, từ đó sơ bộ xác định ngôi thai.
+
+Trong bốn thủ thuật Léopold, thủ thuật thứ hai nhằm mục đích:
+Xác định cực thai nằm ở vùng đoạn dưới tử cung
+Xác định cực thai nằm ở vùng đáy tử cung
+Xác định thế của ngôi thai
+@Xác định lưng và các phần chi của thai
+Xem ngôi thai đã lọt chưa
+// Thủ thuật Léopold 2 (nắn hai bên sườn tử cung) giúp xác định lưng thai nhi nằm bên nào (phải hay trái), từ đó xác định thế của thai.
+
+Trong bốn thủ thuật Léopold, thủ thuật thứ ba nhằm mục đích:
+@Xác định cực thai nằm ở vùng đoạn dưới tử cung
+Xác định cực thai nằm ở vùng đáy tử cung
+Xác định thế của ngôi thai
+Xác định lưng và các phần chi của thai
+Xem ngôi thai đã lọt chưa
+// Thủ thuật Léopold 3 (thủ thuật Pawlik) giúp xác định cực dưới của thai là gì (đầu hay mông) và đánh giá sự di động của ngôi, qua đó nhận định ngôi đã lọt hay chưa.
+
+Trong bốn thủ thuật Léopold, thủ thuật thứ tư nhằm mục đích:
+Xác định cực thai nằm ở vùng đoạn dưới tử cung
+Xác định cực thai nằm ở vùng đáy tử cung
+Xác định thế của ngôi thai
+Xác định lưng và các phần chi của thai
+@Đánh giá ngôi thai đã lọt chưa
+// Thủ thuật Léopold 4 là thủ thuật duy nhất người khám quay mặt về phía chân sản phụ, giúp đánh giá mức độ lọt của ngôi thai vào tiểu khung.
+
+Bằng thủ thuật Léopold, thấy có một khối tròn cứng ở đoạn dưới tử cung. Giữa lưng thai nhi và khối này có một rãnh khuyết sâu. Ngôi thai được nghĩ đến là:
+Ngôi chỏm
+Ngôi trán
+@Ngôi mặt
+Ngôi mông
+Ngôi ngang
+// "Dấu hiệu rãnh khuyết sâu" giữa lưng và khối tròn cứng (đầu) là đặc trưng của ngôi mặt, do đầu thai ngửa tối đa.
+
+Sau khi khám bốn thủ thuật Léopold cho một sản phụ chuyển dạ , xác định được mông thai nhi ở đáy tử cung, đầu thai nhi ở đoạn dưới tử cung, các chi ở bên phải bụng mẹ. Ta có thể kết luận đây là:
+Ngôi chỏm, thế trái
+Ngôi chỏm, thế phải
+Ngôi mặt ,thế trái
+Ngôi đầu, thế phải
+@Ngôi đầu, thế trái
+// Mông ở đáy, đầu ở đoạn dưới -> Ngôi đầu. Các chi ở bên phải -> Lưng thai nhi ở bên trái. Do đó đây là ngôi đầu, thế trái.
+
+Trong ngôi chỏm, phần nào của thai nhi dùng để xác định mối liên quan với khung chậu người mẹ để xác định kiểu thế:
+Cằm
+Xương cùng
+Mỏm vai
+@Thóp sau
+Thóp trước
+// Điểm mốc của ngôi chỏm là xương chẩm, mà trên lâm sàng ta sờ được thóp sau để xác định vị trí của xương chẩm.
+
+Khi xác định ngôi mặt, ta phải có điểm mốc của ngôi là:
+Thóp trước
+Thóp sau
+Gốc mũi
+@Cằm
+Miệng thai nhi
+// Điểm mốc của ngôi mặt là cằm. Vị trí của cằm so với khung chậu mẹ sẽ quyết định kiểu thế.
+
+Khi xác định ngôi ngang, ta phải có điểm mốc của ngôi là:
+@Mỏm vai thai nhi
+Bụng thai nhi
+Lưng thai nhi
+Đỉnh xương cùng
+Khuỷu tay thai nhi
+// Điểm mốc của ngôi ngang là mỏm vai. Lưng thai nhi sẽ quyết định thế (lưng trước/lưng sau).
+
+Đường kính lọt của ngôi chỏm là đường kính hạ chẩm – thóp trước có kích thước:
+9cm
+11cm
+13cm
+13,5cm
+@9,5cm
+// Với đầu cúi tốt, ngôi chỏm sẽ trình diện đường kính nhỏ nhất là hạ chẩm - thóp trước (9,5cm) để lọt qua eo trên.
+
+Hãy xác định câu đúng nhất định nghĩa ngôi thai:
+Là phần thai nhi trình diện trước eo trên trong khi có thai
+Là phần thai nhi trình diện trước eo trên trong khi chuyển dạ
+@Là phần thai nhi trình diện trước eo trên trong khi có thai và khi chuyển dạ
+Là điểm mốc của ngôi trình diện trước eo trên trong khi chuyển dạ
+Tất cả đều đúng
+// Ngôi thai là phần thai nhi trình diện trước eo trên của khung chậu người mẹ, định nghĩa này áp dụng cho cả lúc có thai và khi chuyển dạ.
+
+Hãy xác định câu đúng nhất nói về thế của thai:
+Là tương quan giữa lưng thai nhi với bên phải hay bên trái của khung chậu người mẹ
+@Là tương quan giữa điểm mốc của ngôi thai với bên phải hay bên trái của khung chậu người mẹ
+Là tương quan giữa lưng thai nhi với khớp cùng chậu bên phải hay bên trái
+Là tương quan giữa điểm mốc của ngôi thai với mào chậu lược của khung chậu người mẹ
+Là tương quan giữa điểm mốc của ngôi thai với gai hông của người mẹ
+// Thế của thai được xác định bởi vị trí điểm mốc của ngôi (ví dụ: thóp sau, cằm, xương cùng) nằm ở bên phải hay bên trái của khung chậu người mẹ.
+
+Không có tên gọi này trong các ngôi dưới đây:
+Ngôi chỏm
+Ngôi trán
+Ngôi ngang
+@Ngôi chân
+// Ngôi chân là một kiểu của ngôi ngược (ngôi mông thiếu kiểu chân), không phải là một loại ngôi riêng biệt như ngôi chỏm, trán, ngang.
+
+Xác định câu đúng nhất khi nói về ngôi ngược hoàn toàn:
+Toàn bộ mông thai nhi trình diện trước eo trên
+Mông và đầu gối thai nhi cùng trình diện trước eo trên
+Chân thai nhi trình diện trước eo trên
+@Mông và hai chân thai nhi cùng trình diện trước eo trên
+// Ngôi ngược hoàn toàn (ngôi mông đủ) là khi thai nhi ở tư thế ngồi xếp bằng, cả mông và hai bàn chân cùng trình diện trước eo trên.
+
+Kiểu thế của ngôi thai chỉ xác định được khi khám âm đạo lúc đã chuyển dạ:
+@Đúng
+Sai
+// Kiểu thế là mối tương quan giữa điểm mốc của ngôi với các vị trí trước-sau của khung chậu, chỉ có thể xác định chính xác khi khám trong (khám âm đạo) lúc cổ tử cung đã mở.
+
+Mọi ngôi mặt đều có thể sổ được:
+Đúng
+@Sai
+// Chỉ có ngôi mặt kiểu thế cằm-vệ mới có thể sổ được. Ngôi mặt kiểu thế cằm-cùng không thể sổ được qua đường âm đạo.
+
+Thế của ngôi thai là:
+Tương quan giữa lưng thai với bên phải hay trái của khung chậu
+@Tuơng quan giữa điểm mốc của ngôi thai với bên phải hay bên trái của khung chậu người mẹ
+Tương quan giữa lưng thai nhi với khớp cùng chậu bên phải hay bên trái
+Tương quan giữa điểm mốc của ngôi thai với khớp cùng chậu hay gai mào chậu của khung chậu người mẹ
+Vị trí của điểm mốc của ngôi so với gai hông của khung chậu
+// Định nghĩa chính xác của thế là sự tương quan của điểm mốc ngôi thai với nửa phải hoặc nửa trái của khung chậu người mẹ.
+
+Khi khám thủ thuật Léopold thứ tư, vị trí đúng của người khám là:
+Đứng bên phải sản phụ, mặt hướng về sản phụ.
+Đứng bên trái sản phụ, mặt hướng về phía mặt sản phụ
+@Đứng bên phải sản phụ, mặt hướng về phía chân sản phụ
+Đứng bên trái sản phụ, mặt hướng về phía chân sản phụ
+Người khám có thể đứng ở bất kỳ tư thế nào
+// Thủ thuật Léopold 4 là thủ thuật duy nhất người khám đứng bên phải, mặt hướng về chân sản phụ để đánh giá độ lọt của ngôi.
+
+Khám âm đạo khi CTC đã mở, sờ thấy gốc mũi ở vị trí gai mào chậu lược phải, cách đọc kiểu thế nào sau đây là đúng:
+Trán chậu phải sau.
+@Mũi chậu phải trước.
+Cằm chậu phải trước.
+Trán chậu trái sau.
+Mũi chậu trái trước.
+// Mốc của ngôi trán là gốc mũi. Gai mào chậu lược phải tương ứng với vị trí trước bên phải. Do đó là kiểu thế mũi chậu phải trước.
+
+Đường kính lọt của ngôi mặt là:
+Hạ chẩm - thóp trước
+Chẩm - trán
+Thượng chẩm - trán
+Thượng chẩm cằm
+@Hạ cằm - thóp trước
+// Ngôi mặt (đầu ngửa tối đa) sẽ lọt với đường kính hạ cằm - thóp trước, có kích thước 9,5cm.
+
+Trong các câu dưới đây hãy xác định một câu mà ngôi có kiểu thế đó đẻ được đường dưới:
+Ngôi mặt - cằm cùng
+Ngôingang: vai chậu phải trước
+Ngôi trán:Mũi chậu trái trước
+@Ngôi mặt cằm vệ
+// Ngôi mặt chỉ đẻ được khi cằm quay về phía xương vệ (cằm-vệ) để đầu có thể cúi lại và sổ ra ngoài. Các kiểu ngôi khác đều là bất thường và khó đẻ.
+
+Trong điều kiện bình thường ngôi thai nào không đẻ được đường dưới:
+Ngôi chỏm
+Ngôi mặt cằm vệ
+Ngôi mông
+@Ngôi trán
+// Ngôi trán là ngôi bất thường, có đường kính lọt lớn nhất (thượng chẩm-cằm 13,5cm) nên không thể đẻ đường âm đạo nếu không chuyển thành ngôi chỏm hoặc ngôi mặt.
+
+Kiểu thế là gì?
+Là tương quan giữa điểm mốc của ngôi thai với bên phải hay bên trái của khung chậu người mẹ
+@Kiểu thế là mối tương quan giữa điểm mốc của ngôi thai với vị trí trước-sau của khung chậu người mẹ
+Là tương quan giữa điểm mốc của ngôi thai với mào chậu lược khung chậu
+Là tương quan giữa điểm mốc của ngôi thai với gờ vô danh phải hoặc trái của khung chậu
+Là tương quan giữa điểm mốc của ngôi thai với các điểm mốc của khung chậu người mẹ
+// Kiểu thế mô tả chi tiết hơn thế, là tương quan của điểm mốc ngôi thai với các vị trí trước, ngang, hoặc sau của khung chậu mẹ.
+
+Khi khám một trường hợp chuyển dạ ngôi chỏm, sờ được thóp sau ở vị trí 2 giờ thì kiểu thế là:
+@Chẩm chậu trái trước
+Chẩm chậu trái sau
+Chẩm chậu phải trước
+Chẩm chậu phải sau
+Chẩm chậu trái ngang
+// Ví khung chậu như mặt đồng hồ, vị trí 2 giờ tương ứng với phía trước bên trái. Mốc là thóp sau (chẩm), do đó là kiểu thế chẩm chậu trái trước.
+
+Cách xác định ngôi chính xác nhất trên lâm sàng là:
+Nhìn hình dáng tử cung
+Nắn tìm cực đầu thai nhi
+Nắn tìm cực mông thai nhi
+@Khám âm đạo tìm được mốc ngôi khi cổ tử cung đã mở
+// Các phương pháp khác như nắn bụng chỉ là sơ bộ. Khám trong (khám âm đạo) khi CTC đã mở cho phép sờ trực tiếp điểm mốc của ngôi, là phương pháp chẩn đoán chính xác nhất.
+
+Nhìn hình dáng tử cung có thể chẩn đoán sơ bộ ngôi thai:
+Tử cung hình trứng là ngôi ngang
+@Tử cung hình trứng là ngôi dọc
+Tử cung hình trứng là ngôi đầu
+Tử cung hình trứng là ngôi ngược
+// Tử cung hình trứng theo trục dọc của người mẹ gợi ý thai nằm dọc, có thể là ngôi đầu hoặc ngôi ngược. Tử cung bè ngang gợi ý ngôi ngang.
+
+Trên lâm sàng, dựa vào nắn ngoài thành bụng có thể chẩn đoán là ngôi đầu nếu:
+Cực dưới là một khối to, mềm, tròn, ít di động
+@Cực dưới là một khối tròn rắn, có dấu hiệu lúc lắc
+Tiểu khung rỗng
+Cực dưới là khối to, mềm, không tròn, liên tục với diện phẳng
+// Đầu thai nhi có đặc điểm tròn, rắn và di động (dấu hiệu lúc lắc) khi chưa lọt. Mông thì to, mềm và không tròn đều.
+
+Khám ngoài: nắn bụng thai phụ bằng thủ thuật 1 của Leopold, có thể xác định:
+Thế thai
+Kiểu thế của thai
+@Ngôi đầu hoặc ngôi ngược
+Ngôi chỏm hoặc ngôi mặt
+// Thủ thuật 1 xác định cực ở đáy tử cung, nếu là mông thì là ngôi đầu, nếu là đầu thì là ngôi ngược, giúp phân biệt ngôi dọc.
+
+Hai thế phải và trái sẽ có số kiểu thế cho mỗi ngôi thai là:
+3 kiểu thế
+4 kiểu thế
+@6 kiểu thế
+2 kiểu thế
+8 kiểu thế
+// Thông thường, mỗi ngôi có 2 thế (trái và phải). Mỗi thế có 3 kiểu thế lọt (trước, ngang, sau). Tổng cộng là 2 x 3 = 6 kiểu thế lọt.
+
+Việc chẩn đoán độ cúi chỉ áp dụng cho ngôi:
+Mặt
+@Chỏm
+Mông
+Trán
+Ngang
+// Độ cúi của đầu thai nhi quyết định ngôi trình diện là chỏm (cúi tốt), trán (trung gian), hay mặt (ngửa tối đa). Chẩn đoán độ cúi rất quan trọng trong ngôi đầu.
+
+Khám âm đạo khi CTC đã mở, nếu sờ được đỉnh xương cùng thai nhi ở vị trí gai mào chậu lược trái, ta có thể chẩn đoán kiểu thế nào đúng?
+Cùng chậu phải phải trước.
+Cùng chậu trái sau.
+Cùng chậu phải sau.
+@Cùng chậu trái trước
+Cùng chậu trái ngang.
+// Mốc của ngôi mông là đỉnh xương cùng. Gai mào chậu lược trái tương ứng với vị trí trước bên trái. Do đó là kiểu thế cùng chậu trái trước.
+
+Khám thủ thuật Léopold, nếu sờ thấy đầu thai nhi ở bên phải, lưng ở phía trước, thì kiểu thế nào dưới đây là đúng:
+Đầu chậu phải trước.
+@Vai chậu phải trước.
+Vai chậu phải sau.
+Lưng chậu phải trước.
+Vai chậu phải ngang.
+// Đây là trường hợp ngôi ngang. Đầu bên phải, mông bên trái. Lưng ở phía trước. Mốc là mỏm vai. Do đó là kiểu thế vai chậu phải trước.
+
+Khám âm đạo khi CTC đã mở, sờ thấy cằm ở vị trí khớp cùng chậu trái, kiểu thế nào dưới đây là đúng:
+Cằm chậu phải sau.
+Cằm chậu phải ngang.
+@Cằm chậu trái sau.
+Mặt chậu trái sau.
+Các câu trên đều sai.
+// Mốc của ngôi mặt là cằm. Khớp cùng chậu trái tương ứng với vị trí sau bên trái của khung chậu. Do đó là kiểu thế cằm chậu trái sau.
+
+Tư thế đầu trong ngôi trán là:
+Đầu cúi tối đa
+Đầu ngửa tối đa
+@Đầu không cúi, không ngửa
+Đầu không ổn định, lúc cúi lúc ngửa
+Đầu cúi trung bình
+// Ngôi trán là tư thế trung gian giữa cúi (ngôi chỏm) và ngửa (ngôi mặt).
+
+Số lượng về thế, kiểu thế lọt, kiểu thế sổ của ngôi chỏm là:
+2 thế, 4 kiểu thế lọt, 2 kiểu thế sổ
+2 thế, 4 kiểu thế lọt, 4 kiểu thế sổ
+@2 thế, 6 kiểu thế lọt, 2 kiểu thế sổ
+4 thế, 4 kiểu thế lọt, 2 kiểu thế sổ
+2 thế, 2 kiểu thế lọt, 2 kiểu thế sổ
+// Ngôi chỏm có 2 thế (trái, phải), 6 kiểu thế lọt (trái/phải - trước/ngang/sau), và 2 kiểu thế sổ chính là chẩm vệ (phổ biến nhất) và chẩm cùng (hiếm gặp).
+
+Số lượng về thế, kiểu thế lọt, kiểu thế sổ của ngôi mặt là:
+2 thế, 4 kiểu thế lọt, 2 kiểu thế sổ
+@2 thế, 6 kiểu thế lọt, 1 kiểu thế sổ
+2 thế, 6 kiểu thế lọt, 2 kiểu thế sổ
+4 thế, 4 kiểu thế lọt, 2 kiểu thế sổ
+2 thế, 2 kiểu thế lọt, 2 kiểu thế sổ
+// Ngôi mặt có 2 thế, 6 kiểu thế lọt tương tự ngôi chỏm. Tuy nhiên, chỉ có duy nhất 1 kiểu thế có thể sổ được là cằm vệ.
+
+Khi xác định một ngôi có kiểu thế trái trước thì mốc của ngôi tương ứng với vị trí nào của khung chậu người mẹ:
+@Dải chậu lược trái
+Dải chậu lược phải
+Khớp cùng chậu trái
+Khớp cùng chậu phải
+// Vị trí trái trước tương ứng với dải chậu lược bên trái của khung chậu người mẹ.
+
+Hãy chọn câu đúng nhất về số lượng kiểu sổ và kiểu sổ của ngôi chỏm:
+Một kiểu sổ: chẩm vệ
+Một kiểu sổ chẩm cùng
+Có hai kiểu sổ: chẩm ngang trái và chẩm ngang phải
+@Có hai kiểu sổ: chẩm vệ và chẩm cùng
+// Ngôi chỏm sau khi lọt sẽ xoay về kiểu chẩm vệ (sổ ngửa) là chủ yếu. Hiếm gặp hơn là sổ kiểu chẩm cùng (sổ sấp).
+
+Để chẩn đoán thế của ngôi thai người ta thường dựa vào:
+Khám ngoài xác định các phần thai
+@Điểm mốc của ngôi nằm ở phía bên nào của khung chậu người mẹ.
+Độ mở của cổ tử cung.
+Vị trí của ngôi thai
+Vị trí của tim thai.
+// Thế (trái hoặc phải) được xác định bằng cách xem điểm mốc của ngôi (thóp sau, cằm, xương cùng...) nằm ở bên trái hay bên phải của khung chậu người mẹ.
+`;
+
+        let quizData = [];
+        let userAnswers = {};
+        
+        const quizContainer = document.getElementById('quiz-questions');
+        const resultContainer = document.getElementById('result-container');
+        const scoreText = document.getElementById('score-text');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        
+        // --- DATA PARSING ---
+        function parseQuizData() {
+            const blocks = quizDataText.trim().split('\n\n');
+            const parsedData = blocks.map(block => {
+                const lines = block.trim().split('\n');
+                const question = lines[0];
+                const explanationLine = lines.find(line => line.startsWith('//'));
+                const explanation = explanationLine ? explanationLine.substring(2).trim() : "Không có giải thích cho câu này.";
+
+                const options = lines.slice(1).filter(line => !line.startsWith('//'));
+                let correctAnswer = -1;
+                
+                const processedOptions = options.map((opt, index) => {
+                    if (opt.startsWith('@')) {
+                        correctAnswer = index;
+                        return opt.substring(1).trim();
+                    }
+                    return opt.trim();
+                });
+
+                return {
+                    question,
+                    options: processedOptions,
+                    correctAnswer,
+                    explanation
+                };
+            });
+            // Filter out any potential empty blocks
+            return parsedData.filter(q => q.question && q.options.length > 0 && q.correctAnswer !== -1);
+        }
+
+        // --- QUIZ LOGIC ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function buildQuiz() {
+            quizContainer.innerHTML = '';
+            resultContainer.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+            userAnswers = {};
+
+            const shuffledQuestions = shuffleArray([...quizData]);
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'mb-8 border-b border-gray-200 pb-6';
+                questionElement.id = `question-${index}`;
+
+                let optionsHTML = '';
+                q.options.forEach((option, optionIndex) => {
+                    optionsHTML += `
+                        <div class="quiz-option mt-2">
+                            <input type="radio" name="question${index}" id="q${index}o${optionIndex}" value="${optionIndex}" class="hidden">
+                            <label for="q${index}o${optionIndex}" class="block w-full p-4 rounded-lg border border-gray-300 cursor-pointer transition-colors duration-200">
+                                ${option}
+                            </label>
+                        </div>
+                    `;
+                });
+
+                questionElement.innerHTML = `
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">
+                        <span class="bg-blue-500 text-white rounded-full w-8 h-8 inline-flex items-center justify-center mr-3">${index + 1}</span>
+                        ${q.question}
+                    </h3>
+                    <div class="space-y-2 pl-11">${optionsHTML}</div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+        }
+
+        function handleSubmit() {
+            let score = 0;
+            const shuffledQuestions = Array.from(quizContainer.children).map((div, i) => {
+                 const questionText = div.querySelector('h3').innerText.replace(/^\d+\s/, '');
+                return quizData.find(q => q.question === questionText);
+            });
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionDiv = document.getElementById(`question-${index}`);
+                if (!q) return;
+
+                const selectedOption = questionDiv.querySelector(`input[name="question${index}"]:checked`);
+                const labels = questionDiv.querySelectorAll('label');
+
+                // Disable all inputs after submission
+                questionDiv.querySelectorAll('input').forEach(input => input.disabled = true);
+
+                if (selectedOption) {
+                    const userAnswer = parseInt(selectedOption.value);
+                    if (userAnswer === q.correctAnswer) {
+                        score++;
+                        labels[userAnswer].parentElement.classList.add('correct-answer');
+                    } else {
+                        labels[userAnswer].parentElement.classList.add('incorrect-answer');
+                        labels[q.correctAnswer].parentElement.classList.add('correct-answer');
+                    }
+                } else {
+                    // If user didn't answer, still show the correct one
+                    labels[q.correctAnswer].parentElement.classList.add('correct-answer');
+                }
+                
+                // Add explanation
+                if (q.explanation) {
+                    const explanationDiv = document.createElement('div');
+                    explanationDiv.className = 'explanation-box mt-4 p-3 bg-slate-100 rounded-lg text-sm text-slate-700 ml-11';
+                    explanationDiv.innerHTML = `<b class="font-semibold">Giải thích:</b> ${q.explanation}`;
+                    questionDiv.appendChild(explanationDiv);
+                }
+            });
+
+            // Display results
+            scoreText.textContent = `Bạn đã trả lời đúng ${score} trên ${shuffledQuestions.length} câu`;
+            if (score === shuffledQuestions.length) {
+                scoreMessage.textContent = "Xuất sắc! Bạn thật sự là một chuyên gia.";
+            } else if (score >= shuffledQuestions.length * 0.7) {
+                scoreMessage.textContent = "Rất tốt! Hãy tiếp tục phát huy nhé.";
+            } else if (score >= shuffledQuestions.length * 0.4) {
+                scoreMessage.textContent = "Cần cố gắng hơn. Hãy ôn lại kiến thức và thử lại.";
+            } else {
+                scoreMessage.textContent = "Đừng nản lòng, kiến thức là một hành trình. Cố gắng lần sau nhé!";
+            }
+            
+            resultContainer.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            retryBtn.classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function handleRetry() {
+            buildQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        // --- INITIALIZATION ---
+        submitBtn.addEventListener('click', handleSubmit);
+        retryBtn.addEventListener('click', handleRetry);
+        
+        quizData = parseQuizData();
+        buildQuiz();
+    </script>
+</body>
+</html>
+
